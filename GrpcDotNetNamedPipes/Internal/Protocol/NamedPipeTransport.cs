@@ -120,7 +120,16 @@ internal class NamedPipeTransport
                     }
                     else
                     {
-                        _pipeStream.Read(payload, 0, payload.Length);
+                        int bytesRead = 0;
+                        while (bytesRead < payload.Length)
+                        {
+                            int read = _pipeStream.Read(payload, bytesRead, payload.Length - bytesRead);
+                            if (read == 0)
+                            {
+                                throw new EndOfPipeException();
+                            }
+                            bytesRead += read;
+                        }
                     }
 
                     messageHandler.HandlePayload(payload);
